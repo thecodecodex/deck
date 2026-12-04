@@ -28,6 +28,14 @@ browser where one click installs Deck's own window (so it shows up with Deck's i
 step-by-step check of your machine. No GitHub account is needed.
 
 - `DECK_NO_SETUP=1` skips the setup assistant, `DECK_NO_APP=1` the app shortcut and `DECK_NO_OPEN=1` the setup page.
+- The installer ends by telling where the `deck` command is (Deck links itself into `/opt/homebrew/bin`,
+  `/usr/local/bin` or `~/.local/bin`, whichever is on your `PATH`; on Windows, `~\.deck\bin` is added to the
+  user `PATH`). If none is on the `PATH`, it prints the line to add to your shell profile.
+- Without an interactive terminal (an AI agent, CI), `deck setup all` asks nothing: it lists the pending steps,
+  each with the equivalent `--yes` command and what needs a person (browser logins). `deck setup all --yes` runs
+  them all.
+- While no stable release is published, the installer takes the newest `dev` release and says so; switch with
+  `deck update --channel estavel` once a stable one is out.
 - Prefer manual install? Download the file for your system from
   [Releases](https://github.com/thecodecodex/deck/releases/latest) and compare it with `checksums.txt`.
 
@@ -38,7 +46,7 @@ step-by-step check of your machine. No GitHub account is needed.
 does not match the key built into the executable. `deck update --rollback` goes back to the previous version.
 
 Channels: `estavel` (stable, default) and `dev` (every change, marked as pre-release):
-`deck update --canal dev`.
+`deck update --channel dev`.
 
 ## License
 

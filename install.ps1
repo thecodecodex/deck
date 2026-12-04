@@ -17,8 +17,12 @@ $asset = "deck-windows-amd64.exe"
 $releases = Invoke-RestMethod -Uri "https://api.github.com/repos/$repo/releases?per_page=30" -Headers @{ Accept = "application/vnd.github+json" }
 $tags = @($releases | Where-Object { -not $_.draft } | ForEach-Object { $_.tag_name })
 $tag = $tags | Where-Object { $_ -match '^v\d+\.\d+\.\d+$' } | Select-Object -First 1
-if (-not $tag) { $tag = $tags | Where-Object { $_ -match '^v\d+\.\d+\.\d+-dev$' } | Select-Object -First 1 }
+$dev = $false
+if (-not $tag) { $tag = $tags | Where-Object { $_ -match '^v\d+\.\d+\.\d+-dev$' } | Select-Object -First 1; $dev = $true }
 if (-not $tag) { throw "Nenhuma release do Deck encontrada em github.com/$repo." }
+if ($dev) {
+    Write-Warning "Nenhuma versão estável publicada ainda; instalando o canal dev ($tag), que recebe toda mudança. Quando sair a primeira estável: deck update --channel estavel"
+}
 
 $base = "https://github.com/$repo/releases/download/$tag"
 $tmp = Join-Path ([System.IO.Path]::GetTempPath()) ("deck-" + [guid]::NewGuid())
@@ -46,16 +50,25 @@ Write-Host "deck instalado em $exe ($(& $exe --version))."
 
 # o Deck no menu Iniciar (abre o painel)
 if ($env:DECK_NO_APP -ne "1") {
-    & $exe app instalar --yes
-    if ($LASTEXITCODE -ne 0) { Write-Warning "Não foi possível instalar o programa do Deck (rode 'deck app instalar' depois)." }
+    & $exe app install --yes
+    if ($LASTEXITCODE -ne 0) { Write-Warning "Não foi possível instalar o programa do Deck (rode 'deck app install' depois)." }
     # página de fim da instalação, numa aba do navegador padrão (ou Chrome/Edge/Brave se o padrão não for Chromium) (onde aparece o "Instalar" da janela do Deck)
     if ($env:DECK_NO_OPEN -ne "1") {
-        & $exe app abrir --pagina /instalar --aba *> $null
+        & $exe app open --page /install --tab *> $null
         if ($LASTEXITCODE -eq 0) { Write-Host "Abri o Deck no navegador: clique em ""Instalar"" na página para ele ganhar janela e ícone próprios." }
     }
 }
 $env:DECK_INSTALADOR = "1"
 Write-Host ""
+# onde fica o comando `deck`: o deck grava deck.cmd/deck.ps1 em ~\.deck\bin e põe a pasta no PATH do usuário
+Write-Host "Comando disponível como 'deck' ($(Join-Path $HOME '.deck\bin')\deck.cmd) em terminais abertos a partir de agora."
+Write-Host ""
 
 if ($env:DECK_NO_SETUP -eq "1") { return }
-& $exe setup all @args
+# Sem console interativo (agente, CI) o `setup all` não pergunta nada: mostra o plano, com o comando --yes de cada passo.
+if ([Environment]::UserInteractive -and -not [Console]::IsInputRedirected) {
+    & $exe setup all @args
+} else {
+    Write-Host "Sem terminal interativo: o assistente só lista o que falta (rode os comandos mostrados ou deck setup all --yes)."
+    & $exe setup all --plan @args
+}
