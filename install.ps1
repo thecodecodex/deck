@@ -16,12 +16,12 @@ $asset = "deck-windows-amd64.exe"
 # a release mais nova do canal estável (v<ANO.MES.BUILD>); sem nenhuma, a mais nova do canal dev (-dev)
 $releases = Invoke-RestMethod -Uri "https://api.github.com/repos/$repo/releases?per_page=30" -Headers @{ Accept = "application/vnd.github+json" }
 $tags = @($releases | Where-Object { -not $_.draft } | ForEach-Object { $_.tag_name })
-$tag = $tags | Where-Object { $_ -match '^v\d+\.\d+\.\d+$' } | Select-Object -First 1
+$tag = $tags | Where-Object { $_ -match '^v[0-9]+\.[0-9]+\.[0-9]+$' } | Select-Object -First 1
 $dev = $false
-if (-not $tag) { $tag = $tags | Where-Object { $_ -match '^v\d+\.\d+\.\d+-dev$' } | Select-Object -First 1; $dev = $true }
+if (-not $tag) { $tag = $tags | Where-Object { $_ -match '^v[0-9]+\.[0-9]+\.[0-9]+-dev$' } | Select-Object -First 1; $dev = $true }
 if (-not $tag) { throw "Nenhuma release do Deck encontrada em github.com/$repo." }
 if ($dev) {
-    Write-Warning "Nenhuma versão estável publicada ainda; instalando o canal dev ($tag), que recebe toda mudança. Quando sair a primeira estável: deck update --channel estavel"
+    Write-Warning "Nenhuma versão estável publicada ainda; instalando o canal dev ($tag), que recebe toda mudança. Quando sair a primeira estável: deck update --channel stable"
 }
 
 $base = "https://github.com/$repo/releases/download/$tag"

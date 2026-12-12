@@ -45,7 +45,7 @@ if [ -z "$tag" ]; then
 fi
 if [ -n "$dev" ]; then
   echo "Aviso: nenhuma versão estável publicada ainda; instalando o canal dev ($tag), que recebe toda mudança."
-  echo "       Quando sair a primeira estável: deck update --channel estavel"
+  echo "       Quando sair a primeira estável: deck update --channel stable"
 fi
 
 base="https://github.com/$REPO/releases/download/$tag"

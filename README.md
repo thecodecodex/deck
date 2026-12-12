@@ -35,7 +35,7 @@ step-by-step check of your machine. No GitHub account is needed.
   each with the equivalent `--yes` command and what needs a person (browser logins). `deck setup all --yes` runs
   them all.
 - While no stable release is published, the installer takes the newest `dev` release and says so; switch with
-  `deck update --channel estavel` once a stable one is out.
+  `deck update --channel stable` once a stable one is out.
 - Prefer manual install? Download the file for your system from
   [Releases](https://github.com/thecodecodex/deck/releases/latest) and compare it with `checksums.txt`.
 
@@ -45,7 +45,7 @@ step-by-step check of your machine. No GitHub account is needed.
 `checksums.txt` is signed (Ed25519, `checksums.txt.sig`) and the updater refuses a release whose signature
 does not match the key built into the executable. `deck update --rollback` goes back to the previous version.
 
-Channels: `estavel` (stable, default) and `dev` (every change, marked as pre-release):
+Channels: `stable` (default) and `dev` (every change, marked as pre-release):
 `deck update --channel dev`.
 
 ## License
