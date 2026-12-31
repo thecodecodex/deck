@@ -13,16 +13,10 @@ $repo = "thecodecodex/deck"
 $destDir = if ($env:DECK_INSTALL_DIR) { $env:DECK_INSTALL_DIR } else { Join-Path $HOME ".deck\bin" }
 $asset = "deck-windows-amd64.exe"
 
-# a release mais nova do canal estável (v<ANO.MES.BUILD>); sem nenhuma, a mais nova do canal dev (-dev)
+# a release mais nova (v<ANO.MES.BUILD>)
 $releases = Invoke-RestMethod -Uri "https://api.github.com/repos/$repo/releases?per_page=30" -Headers @{ Accept = "application/vnd.github+json" }
-$tags = @($releases | Where-Object { -not $_.draft } | ForEach-Object { $_.tag_name })
-$tag = $tags | Where-Object { $_ -match '^v[0-9]+\.[0-9]+\.[0-9]+$' } | Select-Object -First 1
-$dev = $false
-if (-not $tag) { $tag = $tags | Where-Object { $_ -match '^v[0-9]+\.[0-9]+\.[0-9]+-dev$' } | Select-Object -First 1; $dev = $true }
+$tag = $releases | Where-Object { -not $_.draft } | ForEach-Object { $_.tag_name } | Where-Object { $_ -match '^v[0-9]+\.[0-9]+\.[0-9]+$' } | Select-Object -First 1
 if (-not $tag) { throw "Nenhuma release do Deck encontrada em github.com/$repo." }
-if ($dev) {
-    Write-Warning "Nenhuma versão estável publicada ainda; instalando o canal dev ($tag), que recebe toda mudança. Quando sair a primeira estável: deck update --channel stable"
-}
 
 $base = "https://github.com/$repo/releases/download/$tag"
 $tmp = Join-Path ([System.IO.Path]::GetTempPath()) ("deck-" + [guid]::NewGuid())
